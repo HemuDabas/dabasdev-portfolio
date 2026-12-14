@@ -4,13 +4,16 @@ declare global {
   var mongooseCache:
     | {
         conn: typeof mongoose | null;
-        promise: Promise<typeof mongoose> | null;
+        promise: Promise<typeof mongoose | null> | null;
+        lastFailedAt?: number;
       }
     | undefined;
 }
 
 const cached = global.mongooseCache ?? { conn: null, promise: null };
 global.mongooseCache = cached;
+
+const FAILURE_COOLDOWN_MS = 15000;
 
 export function isMongoConfigured(): boolean {
   const uri = process.env.MONGODB_URI;
@@ -24,8 +27,15 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
     return null;
   }
 
-  if (cached.conn) {
+  if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
+  }
+
+  if (
+    cached.lastFailedAt &&
+    Date.now() - cached.lastFailedAt < FAILURE_COOLDOWN_MS
+  ) {
+    return null;
   }
 
   const uri = process.env.MONGODB_URI!;
@@ -35,18 +45,24 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
       .connect(uri, {
         dbName: "dabasDev-portfolio",
         bufferCommands: false,
-        serverSelectionTimeoutMS: 5000,
+        serverSelectionTimeoutMS: 2500,
+        connectTimeoutMS: 2500,
       })
-      .then((m) => m)
+      .then((m) => {
+        cached.lastFailedAt = undefined;
+        return m;
+      })
       .catch((err) => {
         cached.promise = null;
+        cached.lastFailedAt = Date.now();
         console.error("MongoDB connection error:", err);
-        return null as unknown as typeof mongoose;
+        return null;
       });
   }
 
   const conn = await cached.promise;
   if (!conn) {
+    cached.promise = null;
     return null;
   }
 

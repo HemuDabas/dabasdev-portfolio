@@ -131,6 +131,9 @@ export default function ProjectsManager({
       liveUrl: normalizeUrl(form.liveUrl),
       githubUrl: normalizeUrl(form.githubUrl),
       techStack: finalTechStack,
+      galleryImages: (form.galleryImages || [])
+        .map((g) => g.trim())
+        .filter(Boolean),
     };
 
     setSaving(true);
@@ -426,6 +429,74 @@ export default function ProjectsManager({
           onChange={(url) => setForm({ ...form, coverImage: url })}
           helperText="Upload, paste URL, or pick from library"
         />
+
+        {/* Additional Gallery / Slider Screenshots */}
+        <div className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-semibold text-zinc-900">
+                Additional Page Screenshots (Gallery &amp; Auto-Slider)
+              </h3>
+              <p className="text-[11px] text-zinc-500">
+                Extra page views shown on the project overview page and auto-slider.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  galleryImages: [...(form.galleryImages || []), ""],
+                })
+              }
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-900 hover:bg-zinc-100"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Screenshot
+            </button>
+          </div>
+
+          {(form.galleryImages || []).length > 0 && (
+            <div className="space-y-3">
+              {(form.galleryImages || []).map((imgUrl, gIdx) => (
+                <div
+                  key={gIdx}
+                  className="space-y-2 rounded-lg border border-zinc-200 bg-white p-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-zinc-700">
+                      Screenshot #{gIdx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          galleryImages: (form.galleryImages || []).filter(
+                            (_, i) => i !== gIdx
+                          ),
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Remove
+                    </button>
+                  </div>
+                  <ImageField
+                    label={`Page Screenshot #${gIdx + 1}`}
+                    value={imgUrl}
+                    onChange={(url) => {
+                      const next = [...(form.galleryImages || [])];
+                      next[gIdx] = url;
+                      setForm({ ...form, galleryImages: next });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Basic Info */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

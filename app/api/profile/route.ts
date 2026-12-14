@@ -42,6 +42,32 @@ export async function PUT(request: Request) {
           name: s.name.trim(),
           percentage: Math.min(100, Math.max(0, Number(s.percentage) || 0)),
           category: (s.category || "General").trim(),
+          icon: typeof s.icon === "string" ? s.icon.trim() : "",
+        }));
+    }
+
+    // Clean & sync heroTechStackItems with heroTechStack
+    if (Array.isArray(updates.heroTechStackItems)) {
+      updates.heroTechStackItems = updates.heroTechStackItems
+        .filter((t) => t && typeof t.name === "string" && t.name.trim() !== "")
+        .map((t) => ({
+          name: t.name.trim(),
+          icon: typeof t.icon === "string" ? t.icon.trim() : "",
+        }));
+      updates.heroTechStack = updates.heroTechStackItems.map((t) => t.name);
+    }
+
+    // Clean empty project slider entries before saving
+    if (Array.isArray(updates.projectSlider)) {
+      updates.projectSlider = updates.projectSlider
+        .filter((item) => item && typeof item.image === "string" && item.image.trim() !== "")
+        .map((item) => ({
+          title: (item.title || "Project Preview").trim(),
+          tag: (item.tag || "Recent Project").trim(),
+          overview: (item.overview || "").trim(),
+          image: item.image.trim(),
+          projectSlug: (item.projectSlug || "").trim(),
+          liveUrl: (item.liveUrl || "").trim(),
         }));
     }
 

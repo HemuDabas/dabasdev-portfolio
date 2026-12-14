@@ -121,6 +121,29 @@ export default async function ProjectDetailPage({
             </div>
           )}
 
+          {/* Additional Gallery Screenshots */}
+          {project.galleryImages &&
+            project.galleryImages.filter((img) => img && img.trim()).length >
+              0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {project.galleryImages
+                  .filter((img) => img && img.trim())
+                  .map((img, idx) => (
+                    <div
+                      key={`${img}-${idx}`}
+                      className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm dark:border-zinc-800/90 dark:bg-[#111114]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img}
+                        alt={`${project.title} screenshot ${idx + 1}`}
+                        className="w-full aspect-[16/10] object-cover bg-zinc-100 dark:bg-zinc-950"
+                      />
+                    </div>
+                  ))}
+              </div>
+            )}
+
           {/* TipTap Rich Case Study Card */}
           {project.content && (
             <div className="rounded-2xl border border-zinc-200/90 bg-white p-7 sm:p-10 shadow-sm dark:border-zinc-800/90 dark:bg-[#111114] dark:shadow-xl">

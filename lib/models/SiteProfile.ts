@@ -51,6 +51,15 @@ const SkillSchema = new Schema(
     name: { type: String, required: true, trim: true },
     percentage: { type: Number, required: true, min: 0, max: 100 },
     category: { type: String, default: "General", trim: true },
+    icon: { type: String, default: "", trim: true },
+  },
+  { _id: false }
+);
+
+const HeroTechItemSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    icon: { type: String, default: "", trim: true },
   },
   { _id: false }
 );
@@ -59,6 +68,18 @@ const SocialLinkSchema = new Schema(
   {
     platform: { type: String, required: true, trim: true },
     url: { type: String, required: true, trim: true },
+  },
+  { _id: false }
+);
+
+const ProjectSliderSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    tag: { type: String, default: "Recent Project", trim: true },
+    overview: { type: String, default: "" },
+    image: { type: String, required: true, trim: true },
+    projectSlug: { type: String, default: "", trim: true },
+    liveUrl: { type: String, default: "", trim: true },
   },
   { _id: false }
 );
@@ -78,6 +99,7 @@ const SiteProfileSchema = new Schema<SiteProfileData>(
     heroRole: { type: String, default: "Full-Stack Developer" },
     heroTagline: { type: String, default: "" },
     heroTechStack: { type: [String], default: [] },
+    heroTechStackItems: { type: [HeroTechItemSchema], default: [] },
     heroVideoUrl: { type: String, default: "" },
     heroPrimaryCta: { type: String, default: "Get in Touch" },
     heroSecondaryCta: { type: String, default: "Selected Work" },
@@ -104,6 +126,9 @@ const SiteProfileSchema = new Schema<SiteProfileData>(
     portfolioHeading: { type: String, default: "Selected Systems & Work" },
     portfolioSubtitle: { type: String, default: "" },
     projectCategories: { type: [String], default: [] },
+    sliderHeading: { type: String, default: "Recent Project Showcase" },
+    sliderSubtitle: { type: String, default: "" },
+    projectSlider: { type: [ProjectSliderSchema], default: [] },
     contactHeading: { type: String, default: "Let's Build Something Resilient" },
     contactSubheading: { type: String, default: "" },
     email: { type: String, default: "" },

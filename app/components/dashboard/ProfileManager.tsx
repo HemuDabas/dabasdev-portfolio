@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   Crown,
   Moon,
@@ -13,10 +15,35 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { SiteProfileData, ThemeMode } from "@/lib/types";
+import { CORE_HERO_TECH_STACK, getTechIcon } from "@/lib/tech-icons";
+import type { HeroTechItem, SiteProfileData, ThemeMode } from "@/lib/types";
 import { applyThemeToDom } from "../ThemeToggle";
 import TiptapEditor from "../editor/TiptapEditor";
+import IconPickerField from "./IconPickerField";
 import ImageField from "./ImageField";
+
+function getEffectiveHeroTechItems(profile: SiteProfileData): HeroTechItem[] {
+  const explicit = (profile.heroTechStackItems || [])
+    .filter((i) => i && i.name.trim() !== "")
+    .map((i) => ({ name: i.name.trim(), icon: i.icon?.trim() || "" }));
+  if (explicit.length > 0) return explicit;
+
+  const cleaned = (profile.heroTechStack || []).map((t) => t.trim()).filter(Boolean);
+  if (cleaned.length > 6) {
+    return cleaned.map((name) => ({ name, icon: "" }));
+  }
+
+  const seen = new Set<string>();
+  const merged: HeroTechItem[] = [];
+  for (const name of [...CORE_HERO_TECH_STACK, ...cleaned]) {
+    const key = name.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push({ name, icon: "" });
+    }
+  }
+  return merged;
+}
 
 type ProfileSection = "hero-about" | "experience" | "skills" | "contact";
 
@@ -42,8 +69,11 @@ export default function ProfileManager({
   const [newSkillName, setNewSkillName] = useState("");
   const [newSkillCategory, setNewSkillCategory] = useState("Full-Stack");
   const [newSkillPercent, setNewSkillPercent] = useState(85);
+  const [newSkillIcon, setNewSkillIcon] = useState("");
   const [newCustomCategory, setNewCustomCategory] = useState("");
   const [editingSkillIdx, setEditingSkillIdx] = useState<number | null>(null);
+  const [newHeroTechName, setNewHeroTechName] = useState("");
+  const [newHeroTechIcon, setNewHeroTechIcon] = useState("");
   const [uploadingResumeIdx, setUploadingResumeIdx] = useState<number | null>(
     null
   );
@@ -94,6 +124,7 @@ export default function ProfileManager({
         name: cleanName,
         category: newSkillCategory.trim() || "General",
         percentage: newSkillPercent,
+        icon: newSkillIcon.trim(),
       },
     ];
     const nextProfile = { ...profile, skills: nextSkills };
@@ -106,6 +137,7 @@ export default function ProfileManager({
     if (ok) {
       setNewSkillName("");
       setNewSkillPercent(85);
+      setNewSkillIcon("");
     }
   };
 
@@ -614,20 +646,33 @@ export default function ProfileManager({
 
               <div className="space-y-1.5 sm:col-span-2">
                 <label className="text-xs font-medium text-zinc-700">
-                  Hero Tech Stack Matrix (comma separated, up to 6 badges)
+                  Hero Tech Stack Matrix (comma separated — or manage icons in Skills tab)
                 </label>
                 <input
                   type="text"
-                  value={profile.heroTechStack.join(", ")}
-                  onChange={(e) =>
+                  value={getEffectiveHeroTechItems(profile)
+                    .map((i) => i.name)
+                    .join(", ")}
+                  onChange={(e) => {
+                    const existingMap = new Map(
+                      getEffectiveHeroTechItems(profile).map((i) => [
+                        i.name.toLowerCase(),
+                        i.icon || "",
+                      ])
+                    );
+                    const names = e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean);
                     onProfileChange({
                       ...profile,
-                      heroTechStack: e.target.value
-                        .split(",")
-                        .map((s) => s.trim())
-                        .filter(Boolean),
-                    })
-                  }
+                      heroTechStack: names,
+                      heroTechStackItems: names.map((name) => ({
+                        name,
+                        icon: existingMap.get(name.toLowerCase()) || "",
+                      })),
+                    });
+                  }}
                   className={inputCls}
                 />
               </div>
@@ -1126,6 +1171,200 @@ export default function ProfileManager({
             </div>
           </div>
 
+          {/* Hero Tech Stack Matrix Editor (Editable with Icon Selector & Upload) */}
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-800">
+                  Hero Tech Stack Matrix (With Custom Icon Selection &amp; Upload)
+                </h3>
+                <p className="text-[11px] text-zinc-500">
+                  Controls the pill badges shown in the Hero Tech Stack card. Pick preset icons or upload your own SVG/PNG.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  const items = getEffectiveHeroTechItems(profile);
+                  void persistProfile(
+                    {
+                      ...profile,
+                      heroTechStackItems: items,
+                      heroTechStack: items.map((i) => i.name),
+                    },
+                    "Hero Tech Stack saved!"
+                  );
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+              >
+                <Save className="h-3.5 w-3.5" />
+                Save Tech Stack
+              </button>
+            </div>
+
+            {/* Add New Hero Tech Item */}
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                placeholder="Add tech (e.g. Docker, Redis, GraphQL)"
+                value={newHeroTechName}
+                onChange={(e) => setNewHeroTechName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const clean = newHeroTechName.trim();
+                    if (!clean) return;
+                    const current = getEffectiveHeroTechItems(profile);
+                    const nextItems = [
+                      ...current,
+                      { name: clean, icon: newHeroTechIcon },
+                    ];
+                    const nextProfile = {
+                      ...profile,
+                      heroTechStackItems: nextItems,
+                      heroTechStack: nextItems.map((i) => i.name),
+                    };
+                    onProfileChange(nextProfile);
+                    setNewHeroTechName("");
+                    setNewHeroTechIcon("");
+                  }
+                }}
+                className="flex-1 min-w-[200px] rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+              />
+
+              <IconPickerField
+                itemName={newHeroTechName || "Code"}
+                value={newHeroTechIcon}
+                onChange={setNewHeroTechIcon}
+              />
+
+              <button
+                type="button"
+                disabled={saving}
+                onClick={async () => {
+                  const clean = newHeroTechName.trim();
+                  if (!clean) {
+                    onNotify("Enter a technology name first.", "error");
+                    return;
+                  }
+                  const current = getEffectiveHeroTechItems(profile);
+                  const nextItems = [
+                    ...current,
+                    { name: clean, icon: newHeroTechIcon },
+                  ];
+                  const nextProfile = {
+                    ...profile,
+                    heroTechStackItems: nextItems,
+                    heroTechStack: nextItems.map((i) => i.name),
+                  };
+                  onProfileChange(nextProfile);
+                  const ok = await persistProfile(
+                    nextProfile,
+                    `Added "${clean}" to Hero Tech Stack!`
+                  );
+                  if (ok) {
+                    setNewHeroTechName("");
+                    setNewHeroTechIcon("");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Tech
+              </button>
+            </div>
+
+            {/* Editable Hero Tech Items Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {getEffectiveHeroTechItems(profile).map((item, hIdx, arr) => {
+                const updateHeroItems = (nextItems: HeroTechItem[]) => {
+                  onProfileChange({
+                    ...profile,
+                    heroTechStackItems: nextItems,
+                    heroTechStack: nextItems.map((i) => i.name),
+                  });
+                };
+
+                return (
+                  <div
+                    key={`${item.name}-${hIdx}`}
+                    className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white p-2.5"
+                  >
+                    <IconPickerField
+                      itemName={item.name}
+                      value={item.icon || ""}
+                      compact
+                      onChange={(iconVal) => {
+                        const copy = [...arr];
+                        copy[hIdx] = { ...item, icon: iconVal };
+                        updateHeroItems(copy);
+                      }}
+                    />
+
+                    <input
+                      type="text"
+                      value={item.name}
+                      onChange={(e) => {
+                        const copy = [...arr];
+                        copy[hIdx] = { ...item, name: e.target.value };
+                        updateHeroItems(copy);
+                      }}
+                      className="min-w-0 flex-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
+                    />
+
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={hIdx === 0}
+                        title="Move left/up"
+                        onClick={() => {
+                          const copy = [...arr];
+                          const [moved] = copy.splice(hIdx, 1);
+                          copy.splice(hIdx - 1, 0, moved);
+                          updateHeroItems(copy);
+                        }}
+                        className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 disabled:opacity-30"
+                      >
+                        <ArrowUp className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={hIdx === arr.length - 1}
+                        title="Move right/down"
+                        onClick={() => {
+                          const copy = [...arr];
+                          const [moved] = copy.splice(hIdx, 1);
+                          copy.splice(hIdx + 1, 0, moved);
+                          updateHeroItems(copy);
+                        }}
+                        className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 disabled:opacity-30"
+                      >
+                        <ArrowDown className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Delete tech"
+                        onClick={() => {
+                          const nextItems = arr.filter((_, i) => i !== hIdx);
+                          const nextProfile = {
+                            ...profile,
+                            heroTechStackItems: nextItems,
+                            heroTechStack: nextItems.map((i) => i.name),
+                          };
+                          onProfileChange(nextProfile);
+                        }}
+                        className="rounded p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Dedicated Add & Auto-Save New Skill Form */}
           <form
             onSubmit={(e) => void handleAddSkill(e)}
@@ -1136,17 +1375,23 @@ export default function ProfileManager({
                 Add New Skill (Saves Directly to Portfolio)
               </h3>
               <span className="text-[11px] text-zinc-500">
-                Select a category or create a new one below
+                Select an icon or upload your own SVG/PNG
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_210px_180px_auto] gap-3 items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_190px_160px_auto] gap-3 items-center">
               <input
                 type="text"
                 placeholder="Skill name (e.g. PostgreSQL, Docker, GraphQL)"
                 value={newSkillName}
                 onChange={(e) => setNewSkillName(e.target.value)}
                 className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+              />
+
+              <IconPickerField
+                itemName={newSkillName || "Skill"}
+                value={newSkillIcon}
+                onChange={setNewSkillIcon}
               />
 
               {/* Category Selector */}
@@ -1260,7 +1505,17 @@ export default function ProfileManager({
                   >
                     {isEditing ? (
                       <>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <IconPickerField
+                            itemName={skill.name}
+                            value={skill.icon || ""}
+                            compact
+                            onChange={(iconVal) => {
+                              const next = [...profile.skills];
+                              next[idx] = { ...skill, icon: iconVal };
+                              onProfileChange({ ...profile, skills: next });
+                            }}
+                          />
                           <input
                             type="text"
                             placeholder="Skill name"
@@ -1270,7 +1525,7 @@ export default function ProfileManager({
                               next[idx] = { ...skill, name: e.target.value };
                               onProfileChange({ ...profile, skills: next });
                             }}
-                            className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-900"
+                            className="flex-1 min-w-[140px] rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-900"
                           />
                           <select
                             aria-label="Edit skill category"
@@ -1341,13 +1596,18 @@ export default function ProfileManager({
                     ) : (
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="text-sm font-semibold text-zinc-900">
-                              {skill.name || "Untitled Skill"}
-                            </p>
-                            <p className="text-[11px] font-mono uppercase text-zinc-500">
-                              {skill.category || "General"} · {skill.percentage}%
-                            </p>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white">
+                              {getTechIcon(skill.name, "h-4 w-4", skill.icon)}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-zinc-900">
+                                {skill.name || "Untitled Skill"}
+                              </p>
+                              <p className="text-[11px] font-mono uppercase text-zinc-500">
+                                {skill.category || "General"} · {skill.percentage}%
+                              </p>
+                            </div>
                           </div>
 
                           <div className="flex items-center gap-1">

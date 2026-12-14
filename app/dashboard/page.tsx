@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Database,
   FolderKanban,
+  Images,
   Info,
   LayoutTemplate,
   Lock,
@@ -20,8 +21,15 @@ import {
 import type { ProjectData, SiteProfileData } from "@/lib/types";
 import ProjectsManager from "../components/dashboard/ProjectsManager";
 import ProfileManager from "../components/dashboard/ProfileManager";
+import SliderManager from "../components/dashboard/SliderManager";
 
-type TabId = "projects" | "hero-about" | "experience" | "skills" | "contact";
+type TabId =
+  | "projects"
+  | "slider"
+  | "hero-about"
+  | "experience"
+  | "skills"
+  | "contact";
 
 export default function DashboardPage() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -221,6 +229,11 @@ export default function DashboardPage() {
       icon: <FolderKanban className="h-4 w-4" />,
     },
     {
+      id: "slider",
+      label: "Project Carousel",
+      icon: <Images className="h-4 w-4" />,
+    },
+    {
       id: "skills",
       label: "Skills",
       icon: <Sparkles className="h-4 w-4" />,
@@ -308,7 +321,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto pb-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap gap-1 pb-2">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -378,7 +391,15 @@ export default function DashboardPage() {
                 onNotify={notify}
               />
             )}
-            {activeTab !== "projects" && (
+            {activeTab === "slider" && (
+              <SliderManager
+                profile={profile}
+                projects={projects}
+                onProfileChange={setProfile}
+                onNotify={notify}
+              />
+            )}
+            {activeTab !== "projects" && activeTab !== "slider" && (
               <ProfileManager
                 profile={profile}
                 section={activeTab}

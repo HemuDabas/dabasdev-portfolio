@@ -4,6 +4,7 @@ import Hero from "./components/hero";
 import Navbar from "./components/navbar";
 import AboutSection from "./components/sections/AboutSection";
 import PortfolioSection from "./components/sections/PortfolioSection";
+import ProjectSliderSection from "./components/sections/ProjectSliderSection";
 import SkillsSection from "./components/sections/SkillsSection";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export default async function HomePage() {
         <Hero profile={profile} />
         <PortfolioSection profile={profile} projects={projects} />
         <SkillsSection profile={profile} />
+        <ProjectSliderSection profile={profile} projects={projects} />
         <AboutSection profile={profile} />
       </main>
       <Footer profile={profile} />

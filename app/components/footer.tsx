@@ -42,7 +42,7 @@ export default function Footer({ profile = DEFAULT_SITE_PROFILE }: FooterProps) 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl space-y-3">
               <p className="font-mono text-xs uppercase tracking-widest text-zinc-500 gold:text-[#D4AF37]">
-                04 // Contact
+                05 // Contact
               </p>
               <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-zinc-950 dark:text-white">
                 {profile.contactHeading}

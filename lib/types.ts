@@ -34,11 +34,26 @@ export interface SkillItem {
   name: string;
   percentage: number;
   category: string;
+  icon?: string;
+}
+
+export interface HeroTechItem {
+  name: string;
+  icon?: string;
 }
 
 export interface SocialLinkItem {
   platform: string;
   url: string;
+}
+
+export interface ProjectSliderItem {
+  title: string;
+  tag: string;
+  overview: string;
+  image: string;
+  projectSlug: string;
+  liveUrl?: string;
 }
 
 export interface SiteProfileData {
@@ -52,6 +67,7 @@ export interface SiteProfileData {
   heroRole: string;
   heroTagline: string;
   heroTechStack: string[];
+  heroTechStackItems?: HeroTechItem[];
   heroVideoUrl: string;
   heroPrimaryCta: string;
   heroSecondaryCta: string;
@@ -78,6 +94,9 @@ export interface SiteProfileData {
   portfolioHeading: string;
   portfolioSubtitle: string;
   projectCategories?: string[];
+  sliderHeading?: string;
+  sliderSubtitle?: string;
+  projectSlider?: ProjectSliderItem[];
   contactHeading: string;
   contactSubheading: string;
   email: string;

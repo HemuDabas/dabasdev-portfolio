@@ -13,10 +13,19 @@ export const DEFAULT_SITE_PROFILE: SiteProfileData = {
   heroTechStack: [
     "Next.js",
     "React.js",
-    "Node.js",
-    "MongoDB",
     "TypeScript",
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "MySQL",
+    "PostgreSQL",
+    "SQLite",
+    "Prisma ORM",
     "Tailwind CSS",
+    "Git",
+    "GitHub",
+    "Postman",
+    "VS Code",
   ],
   heroVideoUrl: "",
   heroPrimaryCta: "Get in Touch",
@@ -134,6 +143,11 @@ export const DEFAULT_SITE_PROFILE: SiteProfileData = {
   portfolioHeading: "Selected Systems & Projects",
   portfolioSubtitle:
     "Production platforms, full-stack web apps, and commercial interfaces engineered for speed and clarity.",
+
+  sliderHeading: "Recent Project Showcase",
+  sliderSubtitle:
+    "Live interface previews and page overviews — hover any slide to inspect details or jump straight to its case study.",
+  projectSlider: [],
 
   contactHeading: "Let's Build Something Resilient",
   contactSubheading:
