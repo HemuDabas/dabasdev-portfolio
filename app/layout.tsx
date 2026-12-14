@@ -15,6 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  icons:{
+    icon:"/uploads/1796969278543-logo.png",
+  },
   title: "LIONTECH — Kuldeep Dabas | Full-Stack Developer",
   description:
     "Full-Stack Developer portfolio building resilient web applications, scalable APIs, and precision interfaces.",
