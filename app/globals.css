@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant gold (&:where(.gold, .gold *));
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Rich text rendering for TipTap Editor & Dynamic Content */
+.tiptap-content > * + * {
+  margin-top: 0.75rem;
+}
+
+.tiptap-content h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.tiptap-content h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-top: 1.25rem;
+}
+
+.tiptap-content h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1rem;
+}
+
+.tiptap-content p {
+  line-height: 1.7;
+}
+
+.tiptap-content ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+}
+
+.tiptap-content ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+}
+
+.tiptap-content li + li {
+  margin-top: 0.35rem;
+}
+
+.tiptap-content blockquote {
+  border-left: 2px solid rgba(113, 113, 122, 0.45);
+  padding-left: 1rem;
+  opacity: 0.88;
+  font-style: italic;
+}
+
+.tiptap-content code {
+  border-radius: 0.25rem;
+  background-color: rgba(113, 113, 122, 0.16);
+  padding: 0.15rem 0.35rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.875em;
+}
+
+.tiptap-content pre {
+  border-radius: 0.75rem;
+  border: 1px solid #27272a;
+  background-color: #111114;
+  color: #f4f4f5;
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.875rem;
+}
+
+.tiptap-content pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.tiptap-content a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tiptap-content hr {
+  border: 0;
+  border-top: 1px solid rgba(113, 113, 122, 0.2);
+  margin: 1.25rem 0;
+}
+
+.tiptap-content img {
+  border-radius: 0.75rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.tiptap-content p.is-editor-empty:first-child::before {
+  color: #a1a1aa;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
